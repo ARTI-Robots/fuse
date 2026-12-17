@@ -167,6 +167,7 @@ void AsyncSensorModel::startStopThreadLoop()
       {
         if (internal_active_)
         {
+          publishSensorsEnabled();
           internalStart();
         }
         break;
