@@ -35,7 +35,7 @@
 #include <ros/ros.h>
 
 #include <gtest/gtest.h>
-#include <string>
+
 
 /**
  * @brief Flag used to track the execution of the transaction callback
@@ -60,7 +60,7 @@ public:
   MySensor() :
     fuse_core::AsyncSensorModel(1),
     graph_received(false),
-    initialized(false), start_count_(0), stop_count_(0)
+    initialized(false)
   {
   }
 
@@ -77,20 +77,8 @@ public:
     graph_received = true;
   }
 
-  void onStart() override
-  {
-    start_count_++;
-  }
-
-  void onStop() override
-  {
-    stop_count_++;
-  }
-
   bool graph_received;
   bool initialized;
-  uint32_t start_count_;
-  uint32_t stop_count_;
 };
 
 TEST(AsyncSensorModel, OnInit)

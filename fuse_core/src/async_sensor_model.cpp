@@ -56,15 +56,6 @@ AsyncSensorModel::AsyncSensorModel(size_t thread_count) :
 
 AsyncSensorModel::~AsyncSensorModel()
 {
-  if (start_stop_thread_.joinable())
-  {
-    {
-      std::lock_guard<std::mutex> lock(start_stop_mutex_);
-      start_stop_request_ = StartStopEnum::STOP_THREAD;
-      start_stop_condition_.notify_all();
-    }
-    start_stop_thread_.join();
-  }
 }
 
 void AsyncSensorModel::graphCallback(Graph::ConstSharedPtr graph)

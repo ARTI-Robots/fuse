@@ -44,11 +44,7 @@
 
 #include <functional>
 #include <string>
-#include <std_srvs/SetBool.h>
-#include <mutex>
-#include <condition_variable>
-#include <thread>
-#include <std_msgs/Bool.h>
+
 
 namespace fuse_core
 {
@@ -96,7 +92,7 @@ public:
   /**
    * @brief Destructor
    */
-  virtual ~AsyncSensorModel();
+  virtual ~AsyncSensorModel() = default;
 
   /**
    * @brief Function to be executed whenever the optimizer has completed a Graph update
