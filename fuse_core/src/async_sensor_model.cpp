@@ -43,7 +43,7 @@
 #include <functional>
 #include <utility>
 #include <string>
-
+#include <std_msgs/Bool.h>
 
 namespace fuse_core
 {
@@ -51,10 +51,6 @@ namespace fuse_core
 AsyncSensorModel::AsyncSensorModel(size_t thread_count) :
   name_("uninitialized"),
   spinner_(thread_count, &callback_queue_), internal_active_(true), external_active_(true), running_(false)
-{
-}
-
-AsyncSensorModel::~AsyncSensorModel()
 {
 }
 

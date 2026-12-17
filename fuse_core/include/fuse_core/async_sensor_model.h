@@ -34,6 +34,7 @@
 #ifndef FUSE_CORE_ASYNC_SENSOR_MODEL_H
 #define FUSE_CORE_ASYNC_SENSOR_MODEL_H
 
+#include <condition_variable>
 #include <fuse_core/graph.h>
 #include <fuse_core/fuse_macros.h>
 #include <fuse_core/sensor_model.h>
@@ -41,10 +42,11 @@
 #include <ros/callback_queue.h>
 #include <ros/node_handle.h>
 #include <ros/spinner.h>
+#include <std_srvs/SetBool.h>
 
 #include <functional>
 #include <string>
-
+#include <thread>
 
 namespace fuse_core
 {
