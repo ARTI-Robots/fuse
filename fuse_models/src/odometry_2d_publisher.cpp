@@ -446,8 +446,10 @@ void Odometry2DPublisher::publishTimerCallback(const ros::TimerEvent& event)
 
       fuse_core::Matrix8d covariance = convertCovariance(odom_output, acceleration_output);
 
-      // Rotate the process noise covariance with the yaw angle of the current state orientation
-      const auto rotation_matrix = Eigen::Rotation2Dd(pose.yaw()).toRotationMatrix();
+      // Rotate the process noise covariance with the yaw angle of the frame to frame rotation
+      // We assume the two frames are coplanar to allow rotation of the covariance matrix in 2D
+      const auto rotation_matrix = Eigen::Rotation2Dd(tf2::getYaw(trans_child_frames.transform.rotation)).
+        toRotationMatrix();
 
       // Rotate each part of the covariance separately (as it is done also for a pose with covariance)
       // rotation is only one dimensional therefore skip those parts of the covariance blocks

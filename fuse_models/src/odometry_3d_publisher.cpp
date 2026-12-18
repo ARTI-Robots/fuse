@@ -563,15 +563,13 @@ void Odometry3DPublisher::publishTimerCallback(const ros::TimerEvent& event)
 
       fuse_core::Matrix15d covariance = convertCovariance(odom_output, acceleration_output);
 
-      // Rotate the process noise covariance with the angle of the current state orientation
-      Eigen::Matrix3d rotation_matrix;
-      for (int i = 0; i < 3; ++i)
-      {
-        for (int j = 0; j < 3; ++j)
-        {
-          rotation_matrix(i, j) = pose.getBasis()[i][j];
-        }
-      }
+      // Rotate the process noise covariance with the angle of the frame to frame rotation
+      Eigen::Quaterniond trans_child_frames_eigen_rotation(transformed_odom_trans.transform.rotation.w,
+                                                           transformed_odom_trans.transform.rotation.x,
+                                                           transformed_odom_trans.transform.rotation.y,
+                                                           transformed_odom_trans.transform.rotation.z);
+      trans_child_frames_eigen_rotation.normalize();
+      Eigen::Matrix3d rotation_matrix = trans_child_frames_eigen_rotation.toRotationMatrix();
 
       // Rotate each part of the covariance separately (as it is done also for a pose with covariance)
       covariance.block<3, 3>(0, 0) = rotation_matrix * covariance.block<3, 3>(0, 0) * rotation_matrix.transpose();
