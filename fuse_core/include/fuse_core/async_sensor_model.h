@@ -34,6 +34,7 @@
 #ifndef FUSE_CORE_ASYNC_SENSOR_MODEL_H
 #define FUSE_CORE_ASYNC_SENSOR_MODEL_H
 
+#include <condition_variable>
 #include <fuse_core/graph.h>
 #include <fuse_core/fuse_macros.h>
 #include <fuse_core/sensor_model.h>
@@ -41,10 +42,11 @@
 #include <ros/callback_queue.h>
 #include <ros/node_handle.h>
 #include <ros/spinner.h>
+#include <std_srvs/SetBool.h>
 
 #include <functional>
 #include <string>
-
+#include <thread>
 
 namespace fuse_core
 {
@@ -92,7 +94,7 @@ public:
   /**
    * @brief Destructor
    */
-  virtual ~AsyncSensorModel() = default;
+  virtual ~AsyncSensorModel();
 
   /**
    * @brief Function to be executed whenever the optimizer has completed a Graph update
@@ -181,6 +183,24 @@ protected:
   ros::AsyncSpinner spinner_;  //!< A single/multi-threaded spinner assigned to the local callback queue
   TransactionCallback transaction_callback_;  //!< The function to be executed every time a Transaction is "published"
 
+  bool internal_active_;
+  bool external_active_;
+  bool running_;
+  ros::ServiceServer enabled_service_server_;
+  std::thread start_stop_thread_;
+  std::mutex start_stop_mutex_;
+  std::condition_variable start_stop_condition_;
+  enum class StartStopEnum : uint8_t
+  {
+    START_SENSOR,
+    STOP_SENSOR,
+    KEEP_SENSOR_STATE,
+    STOP_THREAD
+  };
+  StartStopEnum start_stop_request_ = StartStopEnum::KEEP_SENSOR_STATE;
+
+  ros::Publisher sensor_enabled_pub_;
+
   /**
    * @brief Constructor
    *
@@ -235,6 +255,30 @@ protected:
    * The sensor model must not send any transactions to the optimizer after stop() is called.
    */
   virtual void onStop() {}
+
+  bool enableSensorCallback(std_srvs::SetBoolRequest& request, std_srvs::SetBoolResponse& response);
+
+  void startStopThreadLoop();
+
+  void publishSensorsEnabled();
+
+  /**
+   * @brief Starts the sensor model's internal ROS callback processing.
+   *
+   * Initializes the internal execution resources used by the asynchronous sensor model and begins servicing callbacks
+   * associated with its private callback queue. This method is intended for use by the framework to transition the
+   * sensor model into an active state after initialization has completed.
+   */
+  void internalStart();
+
+  /**
+   * @brief Stops the internal asynchronous processing for the sensor model.
+   *
+   * Shuts down the resources managed by the base class that are used to service the model's private callback queue.
+   * This is intended to be called as part of the sensor model lifecycle when the plugin is being stopped or destroyed,
+   * ensuring callbacks are no longer processed before teardown continues.
+   */
+  void internalStop();
 };
 
 }  // namespace fuse_core
